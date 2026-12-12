@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Special Date ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ffb199);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.card {
+    background: white;
+    width: 100%;
+    max-width: 430px;
+    padding: 30px 22px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 40px #a94b6460;
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    color: #ff4081;
+}
+
+p {
+    color: #555;
+    line-height: 1.7;
+}
+
+.emoji {
+    font-size: 60px;
+}
+
+button {
+    padding: 13px 24px;
+    margin: 8px;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.yes {
+    background: #ff4081;
+    color: white;
+}
+
+.no {
+    background: #eee;
+}
+
+.hidden {
+    display: none;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #ffc1d3;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+.field {
+    text-align: left;
+    margin: 15px 0;
+}
+
+label {
+    color: #ff4081;
+    font-weight: bold;
+}
+
+.details {
+    background: #fff0f5;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.heart {
+    position: fixed;
+    bottom: -30px;
+    animation: float 6s linear forwards;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes float {
+    to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+#noBtn.running {
+    position: fixed;
+    z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <!-- OPENING -->
+    <div id="opening">
+        <div class="emoji">💌</div>
+        <h1>Hey Beautiful!</h1>
+
+        <p>
+            I have a very special question for you.
+            First, tell me your name. ❤️
+        </p>
+
+        <input id="nameInput"
+        type="text" placeholder="Enter your name">
+
+        <button class="yes" onclick="start()">
+            Open My Message 💕
+        </button>
+    </div>
+
+    <!-- QUESTION -->
+    <div id="question" class="hidden">
+
+        <div class="emoji">🥰</div>
+
+        <h1 id="greeting"></h1>
+
+        <p>
+            Pardon my manners, I should have asked you on a 
+            date properly, not the normal way because you 
+            deserve the extra mile of efforts.
+        </p>
+
+        <h2>Will you go on a date with me? ❤️</h2>
+
+        <button class="yes" onclick="sayYes()">
+            YES! ❤️
+        </button>
+
+<button class="no" id="noBtn"
+        onmouseover="moveNo()"
+        ontouchstart="moveNo()"
+        onclick="moveNo()">
+    NO 🙈
+</button>
+
+        <p id="hint">Choose wisely... 👀</p>
+    </div>
+
+    <!-- DATE PICKER -->
+    <div id="datePicker" class="hidden">
+
+        <div class="emoji">😍🌹</div>
+
+        <h1>YAAAAAY! ❤️</h1>
+
+        <p>
+            I knew you would say yes! 🥹
+            Now, I want YOU to choose our special date.
+        </p>
+
+        <div class="field">
+            <label>📅 Choose your preferred date</label>
+            <input type="date" id="chosenDate">
+        </div>
+
+        <div class="field">
+            <label>⏰ What time works for you?</label>
+            <input type="time" id="chosenTime">
+        </div>
+
+        <div class="field">
+            <label>📍 Where would you like to go?</label>
+            <input type="text" id="chosenLocation"
+            placeholder="Suggest a place...">
+        </div>
+
+        <div class="field">
+            <label>💌 Any special requests?</label>
+            <input type="text" id="specialRequest"
+            placeholder="Anything you'd like...">
+        </div>
+
+        <button class="yes" onclick="confirmDate()">
+            Confirm Our Date ❤️
+        </button>
+
+    </div>
+
+    <!-- CONFIRMATION -->
+    <div id="confirmation" class="hidden">
+
+        <div class="emoji">💖🥂</div>
+
+        <h1>IT'S A DATE!</h1>
+
+        <p>
+            I'm officially looking forward to spending
+            time with you! ❤️
+        </p>
+
+        <div class="details">
+
+            <p>💕 <b>Name:</b> <span id="finalName"></span></p>
+
+            <p>📅 <b>Date:</b> <span id="finalDate"></span></p>
+
+            <p>⏰ <b>Time:</b> <span id="finalTime"></span></p>
+
+            <p>📍 <b>Location:</b> <span id="finalLocation"></span></p>
+
+            <p>💌 <b>Special request:</b>
+            <span id="finalRequest"></span></p>
+
+        </div>
+
+        <h2 style="color:#ff4081">
+            Can't wait to see you! 😘
+        </h2>
+
+        <button class="yes" onclick="downloadDate()">
+            📅 Save Our Date
+        </button>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+
+// Initialise EmailJS
+emailjs.init({
+    publicKey: "YOUR_PUBLIC_KEY"
+});
+
+let herName = "";
+
+// Floating hearts
+function createHeart() {
+    const heart = document.createElement("div");
+
+    heart.className = "heart";
+    heart.innerHTML = ["❤️", "💕", "💗", "💖"][
+        Math.floor(Math.random() * 4)
+    ];
+
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = "25px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 350);
+
+// Opening
+function start() {
+    herName = document.getElementById("nameInput").value.trim();
+
+    if (!herName) {
+        alert("Please enter your name ❤️");
+        return;
+    }
+
+    document.getElementById("opening").classList.add("hidden");
+    document.getElementById("question").classList.remove("hidden");
+
+    document.getElementById("greeting").innerText =
+        "Hey " + herName + "! ❤️";
+}
+
+// NO button
+function moveNo() {
+    const btn = document.getElementById("noBtn");
+
+    btn.classList.add("running");
+
+    const maxX = window.innerWidth - btn.offsetWidth - 20;
+    const maxY = window.innerHeight - btn.offsetHeight - 20;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    btn.style.left = Math.max(10, randomX) + "px";
+    btn.style.top = Math.max(10, randomY) + "px";
+
+    document.getElementById("hint").innerText =
+        "Haha! You can't catch me! 😂❤️";
+}
+
+// YES button
+function sayYes() {
+    document.getElementById("question").classList.add("hidden");
+    document.getElementById("datePicker").classList.remove("hidden");
+
+    // Set earliest selectable date to today
+    const today = new Date();
+    const localToday = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    document.getElementById("chosenDate").min = localToday;
+
+    for (let i = 0; i < 40; i++) {
+        setTimeout(createHeart, i * 50);
+    }
+}
+
+// Confirm date
+async function confirmDate()  {
+
+    const date = document.getElementById("chosenDate").value;
+    const time = document.getElementById("chosenTime").value;
+    const location = document.getElementById("chosenLocation").value.trim();
+    const request = document.getElementById("specialRequest").value.trim();
+
+    if (!date || !time || !location) {
+        alert("Please choose a date, time and location ❤️");
+        return;
+    }
+
+    const formattedDate = new Date(date + "T12:00:00")
+        .toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    const formattedTime = new Date("2000-01-01T" + time)
+        .toLocaleTimeString("en-GB", {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+
+    document.getElementById("datePicker").classList.add("hidden");
+    document.getElementById("confirmation").classList.remove("hidden");
+
+    document.getElementById("finalName").innerText = herName;
+    document.getElementById("finalDate").innerText = formattedDate;
+    document.getElementById("finalTime").innerText = formattedTime;
+    document.getElementById("finalLocation").innerText = location;
+    document.getElementById("finalRequest").innerText =
+        request || "Just bring your beautiful smile! ❤️";
+
+    window.selectedDate = date;
+    window.selectedTime = time;
+    window.selectedLocation = location;
+    window.selectedRequest = request;
+
+    // Send her response to your Gmail
+try {
+
+    const response = await emailjs.send(
+        "service_hdro94k",
+        "template_5oq59bu",
+        {
+            her_name: herName,
+            chosen_date: date,
+            chosen_time: time,
+            chosen_location: location,
+            special_request: request || "No special request"
+        }
+    );
+
+    alert("Your response has been sent! ❤️");
+
+} catch (error) {
+
+    console.error("Email error:", error);
+
+    alert("Your date is confirmed, but the email could not be sent. Please try again.");
+
+}
+}
+
+// Download calendar invitation
+function downloadDate() {
+
+    const date = window.selectedDate;
+    const time = window.selectedTime;
+
+    const start = date.replace(/-/g, "") +
+        "T" + time.replace(":", "") + "00";
+
+    const startDate = new Date(date + "T" + time + ":00");
+    const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+
+    function format(d) {
+        return d.getFullYear() +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            String(d.getDate()).padStart(2, "0") +
+            "T" +
+            String(d.getHours()).padStart(2, "0") +
+            String(d.getMinutes()).padStart(2, "0") + "00";
+    }
+
+    const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        "DTSTART:" + start,
+        "DTEND:" + format(endDate),
+        "SUMMARY:Our Special Date ❤️",
+        "LOCATION:" + window.selectedLocation,
+        "DESCRIPTION:Our special date together!",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n");
+
+    const blob = new Blob([ics], {
+        type: "text/calendar;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Our-Special-Date.ics";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+</script>
+
+</body>
+</html>
