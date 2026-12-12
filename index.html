@@ -149,8 +149,8 @@ label {
         <h1 id="greeting"></h1>
 
         <p>
-            Pardon my manners, I should have asked you on a 
-            date properly, not the normal way because you 
+            Pardon my manners, I should have asked you on a
+            date properly, not the normal way because you
             deserve the extra mile of efforts.
         </p>
 
@@ -160,12 +160,12 @@ label {
             YES! ❤️
         </button>
 
-<button class="no" id="noBtn"
-        onmouseover="moveNo()"
-        ontouchstart="moveNo()"
-        onclick="moveNo()">
-    NO 🙈
-</button>
+        <button class="no" id="noBtn"
+                onmouseover="moveNo()"
+                ontouchstart="moveNo()"
+                onclick="moveNo()">
+            NO 🙈
+        </button>
 
         <p id="hint">Choose wisely... 👀</p>
     </div>
@@ -249,9 +249,10 @@ label {
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
 <script>
+
+// Email notifications use FormSubmit.
+// No EmailJS IDs or Node.js required.
 
 let herName = "";
 
@@ -316,6 +317,7 @@ function sayYes() {
 
     // Set earliest selectable date to today
     const today = new Date();
+
     const localToday = new Date(
         today.getTime() - today.getTimezoneOffset() * 60000
     ).toISOString().split("T")[0];
@@ -327,9 +329,7 @@ function sayYes() {
     }
 }
 
-// Confirm date
-
-// Confirm date and send email
+// Confirm date and email the response
 async function confirmDate() {
 
     const date = document.getElementById("chosenDate").value;
@@ -342,8 +342,8 @@ async function confirmDate() {
         return;
     }
 
-    const button = document.querySelector("#datePicker button.yes");
-    const originalText = button.innerText;
+    const button = document.querySelector('#datePicker button.yes');
+    const originalButtonText = button.innerText;
 
     button.disabled = true;
     button.innerText = "Sending your response...";
@@ -354,18 +354,23 @@ async function confirmDate() {
             "https://formsubmit.co/ajax/ojoifeoluwa86@gmail.com",
             {
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
+
                 body: JSON.stringify({
+
                     _subject: "New Date Invitation Response ❤️",
                     _template: "table",
+
                     her_name: herName,
                     chosen_date: date,
                     chosen_time: time,
                     chosen_location: location,
                     special_request: request || "No special request"
+
                 })
             }
         );
@@ -373,7 +378,9 @@ async function confirmDate() {
         const result = await response.json();
 
         if (!response.ok || result.success !== "true") {
-            throw new Error("Email submission failed");
+            throw new Error(
+                result.message || "The email service did not accept the response."
+            );
         }
 
         const formattedDate = new Date(date + "T12:00:00")
@@ -411,69 +418,17 @@ async function confirmDate() {
 
         console.error("Email error:", error);
 
-        alert("Email could not be sent. Please try again.");
+        alert(
+            "We couldn't send your response by email. Please try again. " +
+            "If this is the first submission, check your Gmail for a FormSubmit activation email."
+        );
 
     } finally {
 
         button.disabled = false;
-        button.innerText = originalText;
+        button.innerText = originalButtonText;
 
     }
-}
-
-
-    const formattedDate = new Date(date + "T12:00:00")
-        .toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-
-    const formattedTime = new Date("2000-01-01T" + time)
-        .toLocaleTimeString("en-GB", {
-            hour: "numeric",
-            minute: "2-digit"
-        });
-
-    document.getElementById("datePicker").classList.add("hidden");
-    document.getElementById("confirmation").classList.remove("hidden");
-
-    document.getElementById("finalName").innerText = herName;
-    document.getElementById("finalDate").innerText = formattedDate;
-    document.getElementById("finalTime").innerText = formattedTime;
-    document.getElementById("finalLocation").innerText = location;
-    document.getElementById("finalRequest").innerText =
-        request || "Just bring your beautiful smile! ❤️";
-
-    window.selectedDate = date;
-    window.selectedTime = time;
-    window.selectedLocation = location;
-    window.selectedRequest = request;
-
-    // Send her response to your Gmail
-try {
-
-    const response = await emailjs.send(
-        "service_hdro94k",
-        "template_5oq59bu",
-        {
-            her_name: herName,
-            chosen_date: date,
-            chosen_time: time,
-            chosen_location: location,
-            special_request: request || "No special request"
-        }
-    );
-
-    alert("Your response has been sent! ❤️");
-
-} catch (error) {
-
-    console.error("Email error:", error);
-
-    alert("Your date is confirmed, but the email could not be sent. Please try again.");
-
-}
 }
 
 // Download calendar invitation
@@ -486,7 +441,10 @@ function downloadDate() {
         "T" + time.replace(":", "") + "00";
 
     const startDate = new Date(date + "T" + time + ":00");
-    const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+
+    const endDate = new Date(
+        startDate.getTime() + 2 * 60 * 60 * 1000
+    );
 
     function format(d) {
         return d.getFullYear() +
